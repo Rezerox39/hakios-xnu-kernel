@@ -25,7 +25,7 @@ jobs:
                  build-essential git curl perl xz-utils flex bison m4 autoconf automake gawk \
                  clang lld clang-20 lld-20 llvm-20 \
                  gcc-aarch64-linux-gnu qemu-user shellcheck \
-                 zlib1g-dev libssl-dev qemu-system-arm qemu-efi-aarch64 \
+                 zlib1g-dev libssl-dev uuid-dev qemu-system-arm qemu-efi-aarch64 \
                  device-tree-compiler python3; then
               exit 0
             fi
