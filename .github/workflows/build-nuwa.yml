@@ -79,6 +79,7 @@ jobs:
           lunch hakios_nuwa-userdebug
           set -u
           mka bootimage MODE=open DEFCONFIG=phone_first
+          cp -f ../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837 out/target/product/nuwa/
           ls -lh out/target/product/nuwa/
 
       - name: Upload nuwa-milestone1-boot artifacts
@@ -86,8 +87,6 @@ jobs:
         with:
           name: nuwa-milestone1-boot
           path: |
-            out/target/product/nuwa/boot.img
             out/target/product/nuwa/
             arch/arm64/boot/loader.efi
-            ../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837
           if-no-files-found: warn
