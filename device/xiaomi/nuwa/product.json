@@ -1,0 +1,48 @@
+{
+  "codename": "nuwa",
+  "vendor": "xiaomi",
+  "title": "Xiaomi 13 Pro",
+  "product": "hakios_nuwa",
+  "soc": "sm8550",
+  "soc_family": "sm8xxx",
+  "gpu": "Adreno 740",
+  "cpus": 8,
+  "framebuffer": "0x0",
+  "display": {
+    "width": 1440,
+    "height": 3200
+  },
+  "default_defconfig": "phone_first",
+  "boot": {
+    "fastboot_product": "nuwa",
+    "header_version": 4,
+    "page": 4096,
+    "ab": true,
+    "dynamic_partitions": true
+  },
+  "bootargs": [
+    "-v",
+    "cpus=1",
+    "console_screen=1",
+    "console_scale=2",
+    "serial=3",
+    "-s",
+    "launchd_unsecure_cache=1",
+    "thermal=0",
+    "gpu=0"
+  ],
+  "reserved_memory": {
+    "gunyah_hyp": "0x80000000+0x00a00000",
+    "cpusys_vm": "0x80a00000+0x00400000",
+    "aop_cmd_db": "0x81c60000+0x00020000",
+    "smem": "0x81d00000+0x00200000",
+    "mpss": "0x8a800000+0x10800000",
+    "gpu_micro_code": "0x9b09a000+0x00002000"
+  },
+  "apple": {
+    "name": "iPhone 14 Pro Max",
+    "model": "iPhone15,3",
+    "system": "iOS",
+    "build": "24B119"
+  }
+}
