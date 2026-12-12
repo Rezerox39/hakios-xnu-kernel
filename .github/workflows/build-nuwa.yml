@@ -1,0 +1,89 @@
+name: Build nuwa (SM8550) Milestone 1
+
+on:
+  push:
+    branches:
+      - bringup/nuwa-sm8550
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-nuwa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout hakios-xnu-kernel
+        uses: actions/checkout@v5
+
+      - name: Install Linux build dependencies (LLVM 20, QEMU, kernel tools)
+        run: |
+          for attempt in 1 2 3; do
+            if sudo timeout 240 apt-get update -q &&
+               sudo timeout 240 apt-get install -y -q \
+                 build-essential git curl perl xz-utils flex bison m4 autoconf automake gawk \
+                 clang lld clang-20 lld-20 llvm-20 \
+                 gcc-aarch64-linux-gnu qemu-user shellcheck \
+                 zlib1g-dev libssl-dev qemu-system-arm qemu-efi-aarch64 \
+                 device-tree-compiler python3; then
+              exit 0
+            fi
+            echo "attempt $attempt failed; waiting"
+            sleep $((attempt * 30))
+          done
+          exit 1
+
+      - name: Fetch iPhoneOS16.5.sdk (theos/sdks sparse checkout)
+        run: |
+          git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks /tmp/sdks
+          git -C /tmp/sdks sparse-checkout set iPhoneOS16.5.sdk
+          ls -la /tmp/sdks/iPhoneOS16.5.sdk/usr/include
+
+      - name: Run board & publishable checks (Step 4/5)
+        run: |
+          python3 tools/boards.py check
+          python3 tools/boards.py doctor nuwa || true
+          bash tools/check-publishable.sh
+          make check
+
+      - name: Build HakiOS EFI loader (arch/arm64/boot/loader.efi)
+        run: |
+          arch/arm64/boot/build.sh
+
+      - name: Build Milestone 1 XNU kernel (bringup + LLVM 20)
+        env:
+          BUILD_CONFIG: build.config.arm64.llvm
+          XNU_CLANG_DIR: /usr/lib/llvm-20/bin
+          DARWIN_SDK: /tmp/sdks/iPhoneOS16.5.sdk
+          TOOLCHAIN: llvm
+          KCONFIG_FRAGMENTS: bringup
+        run: |
+          kernel/build.sh
+          ls -lh ../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837
+
+      - name: Step 5 — QEMU smoke test (boot + post + smp)
+        run: |
+          make qemu KERNEL=../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837
+
+      - name: Step 6 — Package hakios_nuwa-userdebug boot.img
+        env:
+          XNU_SRC: ${{ github.workspace }}/../xnu-12377-hakios
+        run: |
+          set +u
+          source ./envsetup.sh
+          lunch hakios_nuwa-userdebug
+          set -u
+          mka bootimage MODE=open DEFCONFIG=phone_first
+          ls -lh out/target/product/nuwa/
+
+      - name: Upload nuwa-milestone1-boot artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: nuwa-milestone1-boot
+          path: |
+            out/target/product/nuwa/boot.img
+            out/target/product/nuwa/
+            arch/arm64/boot/loader.efi
+            ../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837
+          if-no-files-found: warn
