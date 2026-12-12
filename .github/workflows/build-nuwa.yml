@@ -23,7 +23,7 @@ jobs:
             if sudo timeout 240 apt-get update -q &&
                sudo timeout 240 apt-get install -y -q \
                  build-essential git curl perl xz-utils flex bison m4 autoconf automake gawk \
-                 clang lld clang-20 lld-20 llvm-20 \
+                 clang lld llvm clang-20 lld-20 llvm-20 \
                  gcc-aarch64-linux-gnu qemu-user shellcheck \
                  zlib1g-dev libssl-dev uuid-dev qemu-system-arm qemu-efi-aarch64 \
                  device-tree-compiler python3; then
@@ -34,11 +34,14 @@ jobs:
           done
           exit 1
 
-      - name: Fetch iPhoneOS16.5.sdk (theos/sdks sparse checkout)
+      - name: Fetch iPhoneOS16.5.sdk and theos Linux cctools
         run: |
           git clone --depth 1 --filter=blob:none --sparse https://github.com/theos/sdks /tmp/sdks
           git -C /tmp/sdks sparse-checkout set iPhoneOS16.5.sdk
-          ls -la /tmp/sdks/iPhoneOS16.5.sdk/usr/include
+          mkdir -p /tmp/theos/toolchain /tmp/theos/sdks
+          ln -sfn /tmp/sdks/iPhoneOS16.5.sdk /tmp/theos/sdks/iPhoneOS16.5.sdk
+          curl -fsSL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz | tar -xJ -C /tmp/theos/toolchain
+          ls -la /tmp/theos/toolchain/linux/iphone/bin/ld
 
       - name: Run board, kconfig & publishable checks (Step 4)
         run: |
@@ -51,17 +54,20 @@ jobs:
         run: |
           arch/arm64/boot/build.sh
 
-      - name: Build Milestone 1 XNU kernel (bringup + LLVM 20)
+      - name: Build Milestone 1 XNU kernel (bringup + cctools ld64)
         env:
-          BUILD_CONFIG: build.config.arm64.llvm
+          BUILD_CONFIG: build.config.arm64
+          THEOS: /tmp/theos
+          TOOLCHAIN: cctools
           XNU_CLANG_DIR: /usr/lib/llvm-20/bin
           DARWIN_SDK: /tmp/sdks/iPhoneOS16.5.sdk
-          TOOLCHAIN: llvm
           KCONFIG_FRAGMENTS: bringup
         run: |
           if ! kernel/build.sh; then
             echo "=== exporthdrs.log ==="
-            tail -n 100 ../xnu-12377-hakios-deps/exporthdrs.log || true
+            tail -n 80 ../xnu-12377-hakios-deps/exporthdrs.log || true
+            echo "=== build.log ==="
+            tail -n 80 ../xnu-12377-hakios-deps/build.log || true
             exit 1
           fi
           ls -lh ../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837
@@ -70,22 +76,23 @@ jobs:
         run: |
           make qemu KERNEL=../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837
 
-      - name: Step 6 — Package hakios_nuwa-userdebug boot.img
+      - name: Step 6 — Package hakios_nuwa-userdebug boot.img with OpenDuet
         env:
           XNU_SRC: ${{ github.workspace }}/../xnu-12377-hakios
         run: |
-          set +u
-          source ./envsetup.sh
-          lunch hakios_nuwa-userdebug
-          set -u
-          mka bootimage MODE=open DEFCONFIG=phone_first
+          dtc -I dts -O dtb -o /tmp/nuwa-abl.dtb arch/arm64/boot/dts/nuwa/board.dts
+          python3 tools/package.py --device nuwa --variant userdebug --mode open --no-zip --defconfig phone_first --dtb /tmp/nuwa-abl.dtb
           cp -f ../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837 out/target/product/nuwa/
+          if [ -f out/target/product/nuwa/boot.img ]; then
+            cp -f out/target/product/nuwa/boot.img out/target/product/nuwa/hakios-nuwa-boot.img
+          fi
+          cat out/target/product/nuwa/REPORT.md
           ls -lh out/target/product/nuwa/
 
-      - name: Upload nuwa-milestone1-boot artifacts
+      - name: Upload nuwa-phone-boot artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: nuwa-milestone1-boot
+          name: nuwa-phone-boot
           path: |
             out/target/product/nuwa/
             arch/arm64/boot/loader.efi
