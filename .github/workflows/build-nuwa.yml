@@ -80,7 +80,7 @@ jobs:
         env:
           XNU_SRC: ${{ github.workspace }}/../xnu-12377-hakios
         run: |
-          dtc -I dts -O dtb -o /tmp/nuwa-abl.dtb arch/arm64/boot/dts/nuwa/board.dts
+          dtc -f -I dts -O dtb -o /tmp/nuwa-abl.dtb arch/arm64/boot/dts/nuwa/board.dts
           python3 tools/package.py --device nuwa --variant userdebug --mode open --no-zip --defconfig phone_first --dtb /tmp/nuwa-abl.dtb
           cp -f ../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837 out/target/product/nuwa/
           if [ -f out/target/product/nuwa/boot.img ]; then
