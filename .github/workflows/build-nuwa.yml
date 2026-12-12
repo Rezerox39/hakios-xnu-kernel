@@ -40,12 +40,13 @@ jobs:
           git -C /tmp/sdks sparse-checkout set iPhoneOS16.5.sdk
           ls -la /tmp/sdks/iPhoneOS16.5.sdk/usr/include
 
-      - name: Run board & publishable checks (Step 4/5)
+      - name: Run board, kconfig, publishable & host tests (Step 4/5)
         run: |
           python3 tools/boards.py check
           python3 tools/boards.py doctor nuwa || true
           bash tools/check-publishable.sh
-          make check
+          make kconfig-check
+          make test
 
       - name: Build HakiOS EFI loader (arch/arm64/boot/loader.efi)
         run: |
