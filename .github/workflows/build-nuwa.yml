@@ -83,10 +83,10 @@ jobs:
           python3 tools/package.py --device nuwa --variant userdebug --mode open --no-zip --defconfig phone_first
           cp -f ../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837 out/target/product/nuwa/
           if [ -f out/target/product/nuwa/boot.img ]; then
-            cp -f out/target/product/nuwa/boot.img out/target/product/nuwa/hakios-nuwa-boot-v2.img
+            cp -f out/target/product/nuwa/boot.img out/target/product/nuwa/hakios-nuwa-boot-v3.img
           fi
           cat out/target/product/nuwa/REPORT.md
-          test -f out/target/product/nuwa/hakios-nuwa-boot-v2.img
+          test -f out/target/product/nuwa/hakios-nuwa-boot-v3.img
           ls -lh out/target/product/nuwa/
 
       - name: Upload nuwa-phone-boot artifacts
