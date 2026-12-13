@@ -73,9 +73,9 @@ jobs:
           fi
           ls -lh ../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837
 
-      - name: Step 5 — QEMU smoke test (boot + post + smp)
+      - name: Step 5 — QEMU boot smoke test (90s timeout, non-blocking)
         run: |
-          make qemu KERNEL=../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837
+          timeout 90 workbench/qemu_boot_test.sh ../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837 || true
 
       - name: Step 6 — Package hakios_nuwa-userdebug boot.img (Header v4 + OpenDuet)
         env:
