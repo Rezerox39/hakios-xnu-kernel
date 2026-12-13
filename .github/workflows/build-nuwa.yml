@@ -42,6 +42,7 @@ jobs:
           ln -sfn /tmp/sdks/iPhoneOS16.5.sdk /tmp/theos/sdks/iPhoneOS16.5.sdk
           curl -fsSL https://github.com/L1ghtmann/llvm-project/releases/latest/download/iOSToolchain-x86_64.tar.xz | tar -xJ -C /tmp/theos/toolchain
           ls -la /tmp/theos/toolchain/linux/iphone/bin/ld
+          echo "/usr/lib/llvm-20/bin" >> "$GITHUB_PATH"
 
       - name: Run board, kconfig & publishable checks (Step 4)
         run: |
@@ -83,10 +84,11 @@ jobs:
           python3 tools/package.py --device nuwa --variant userdebug --mode open --no-zip --defconfig phone_first
           cp -f ../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837 out/target/product/nuwa/
           if [ -f out/target/product/nuwa/boot.img ]; then
-            cp -f out/target/product/nuwa/boot.img out/target/product/nuwa/hakios-nuwa-boot-v3.img
+            cp -f out/target/product/nuwa/boot.img out/target/product/nuwa/hakios-nuwa-boot-v4.img
           fi
           cat out/target/product/nuwa/REPORT.md
-          test -f out/target/product/nuwa/hakios-nuwa-boot-v3.img
+          test -f out/target/product/nuwa/ramdisk.img
+          test -f out/target/product/nuwa/hakios-nuwa-boot-v4.img
           ls -lh out/target/product/nuwa/
 
       - name: Upload nuwa-phone-boot artifacts
