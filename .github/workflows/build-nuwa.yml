@@ -76,15 +76,14 @@ jobs:
         run: |
           make qemu KERNEL=../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837
 
-      - name: Step 6 — Package hakios_nuwa-userdebug boot.img with OpenDuet
+      - name: Step 6 — Package hakios_nuwa-userdebug boot.img (Header v4 + OpenDuet)
         env:
           XNU_SRC: ${{ github.workspace }}/../xnu-12377-hakios
         run: |
-          dtc -f -I dts -O dtb -o /tmp/nuwa-abl.dtb arch/arm64/boot/dts/nuwa/board.dts
-          python3 tools/package.py --device nuwa --variant userdebug --mode open --no-zip --defconfig phone_first --dtb /tmp/nuwa-abl.dtb
+          python3 tools/package.py --device nuwa --variant userdebug --mode open --no-zip --defconfig phone_first
           cp -f ../xnu-12377-hakios/BUILD/obj/mach.development.bcm2837 out/target/product/nuwa/
           if [ -f out/target/product/nuwa/boot.img ]; then
-            cp -f out/target/product/nuwa/boot.img out/target/product/nuwa/hakios-nuwa-boot.img
+            cp -f out/target/product/nuwa/boot.img out/target/product/nuwa/hakios-nuwa-boot-v2.img
           fi
           cat out/target/product/nuwa/REPORT.md
           ls -lh out/target/product/nuwa/

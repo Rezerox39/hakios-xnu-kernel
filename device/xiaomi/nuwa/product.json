@@ -7,7 +7,7 @@
   "soc_family": "sm8xxx",
   "gpu": "Adreno 740",
   "cpus": 8,
-  "framebuffer": "0x0",
+  "framebuffer": "0xB8000000",
   "display": {
     "width": 1440,
     "height": 3200

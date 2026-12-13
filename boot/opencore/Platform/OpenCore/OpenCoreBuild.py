@@ -76,11 +76,9 @@ def group_firmware(dump: Path, target: Path) -> list[dict]:
 
 
 def header_version(p: dict) -> int:
-    """The boot image header for fastboot boot: the phone's own when it is 0 to 2; else 1, with the trees appended to the
-    kernel -- what ABLs of every generation take from fastboot boot (a POCO X5 Pro's, whose own boot image is newer,
-    boots it). 3 and 4 are made too, for an ABL that will take nothing older (Booter > Fastboot > HeaderVersion)."""
+    """The boot image header for fastboot boot: the phone's own when it is 0 to 4 (v3/v4 use vendor_boot's DTB)."""
     found = p['boot'].get('header_version')
-    return found if found in (0, 1, 2) else 1
+    return found if found in (0, 1, 2, 3, 4) else 1
 
 
 def avb_of(p: dict) -> dict:
