@@ -86,6 +86,7 @@ jobs:
             cp -f out/target/product/nuwa/boot.img out/target/product/nuwa/hakios-nuwa-boot-v2.img
           fi
           cat out/target/product/nuwa/REPORT.md
+          test -f out/target/product/nuwa/hakios-nuwa-boot-v2.img
           ls -lh out/target/product/nuwa/
 
       - name: Upload nuwa-phone-boot artifacts

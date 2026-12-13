@@ -16,6 +16,7 @@
   "boot": {
     "fastboot_product": "nuwa",
     "header_version": 4,
+    "os_version": 536871339,
     "page": 4096,
     "ab": true,
     "dynamic_partitions": true
